@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Sara 🎂</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --gold:#f5c842;
+    --gold2:#ffd700;
+    --pink:#ff6eb4;
+    --pink2:#ff9dd5;
+    --purple:#8a2be2;
+    --purple2:#b44aff;
+    --deep:#0d0010;
+    --deep2:#1a0030;
+  }
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--deep);font-family:'Georgia',serif}
+  canvas#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  canvas#fireworks{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;opacity:0;pointer-events:none;transition:opacity 1.2s ease;padding:20px}
+  .screen.active{opacity:1;pointer-events:all}
+  /* MUSIC BUTTON */
+  #music-btn{position:fixed;top:18px;right:18px;z-index:999;background:rgba(138,43,226,0.25);border:1px solid var(--gold);border-radius:50%;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--gold);backdrop-filter:blur(6px);transition:all .3s;box-shadow:0 0 14px rgba(245,200,66,.3)}
+  #music-btn:hover{background:rgba(138,43,226,0.5);box-shadow:0 0 22px rgba(245,200,66,.6)}
+  /* SCREEN 1 */
+  #screen1{background:radial-gradient(ellipse at 50% 40%,#1e003a 0%,#0d0010 70%)}
+  .date-text{font-size:clamp(22px,5vw,44px);color:var(--gold);letter-spacing:6px;text-shadow:0 0 30px var(--gold),0 0 60px rgba(245,200,66,.4);margin-bottom:24px;font-style:italic}
+  #typewriter{font-size:clamp(14px,2.5vw,20px);color:#e8d5f5;line-height:1.9;text-align:center;max-width:680px;min-height:130px;text-shadow:0 0 18px rgba(200,150,255,.4)}
+  #reveal-btn{margin-top:40px;padding:14px 44px;font-size:clamp(15px,2.5vw,19px);font-family:'Georgia',serif;color:var(--gold);background:transparent;border:1.5px solid var(--gold);border-radius:40px;cursor:pointer;letter-spacing:3px;transition:all .4s;box-shadow:0 0 22px rgba(245,200,66,.25),inset 0 0 22px rgba(245,200,66,.07);opacity:0;pointer-events:none}
+  #reveal-btn.show{opacity:1;pointer-events:all;animation:pulse-btn 2s infinite}
+  #reveal-btn:hover{background:rgba(245,200,66,.12);box-shadow:0 0 40px rgba(245,200,66,.5)}
+  @keyframes pulse-btn{0%,100%{box-shadow:0 0 22px rgba(245,200,66,.25)}50%{box-shadow:0 0 45px rgba(245,200,66,.6)}}
+  /* SCREEN 2 */
+  #screen2{background:radial-gradient(ellipse at 50% 50%,#2a004f 0%,#0d0010 80%)}
+  .sara-glow{font-size:clamp(52px,14vw,130px);color:var(--gold);letter-spacing:10px;font-style:italic;text-shadow:0 0 40px var(--gold),0 0 80px rgba(245,200,66,.5),0 0 120px rgba(245,200,66,.25);animation:name-float 3s ease-in-out infinite}
+  @keyframes name-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .click-hint{font-size:clamp(12px,2vw,16px);color:rgba(232,213,245,.6);letter-spacing:4px;margin:18px 0 32px;text-transform:uppercase}
+  #sara-btn{padding:16px 60px;font-size:clamp(18px,4vw,30px);font-family:'Georgia',serif;color:var(--deep);background:linear-gradient(135deg,var(--gold),#ffb300,var(--gold));border:none;border-radius:50px;cursor:pointer;letter-spacing:6px;font-weight:bold;box-shadow:0 0 30px rgba(245,200,66,.5),0 8px 32px rgba(0,0,0,.4);transition:all .3s;animation:sara-pulse 2.5s infinite}
+  #sara-btn:hover{transform:scale(1.07);box-shadow:0 0 60px rgba(245,200,66,.8)}
+  @keyframes sara-pulse{0%,100%{box-shadow:0 0 30px rgba(245,200,66,.5)}50%{box-shadow:0 0 60px rgba(245,200,66,.8),0 0 90px rgba(180,74,255,.4)}}
+  /* SCREEN 3 */
+  #screen3{background:radial-gradient(ellipse at 50% 30%,#2a004f 0%,#0d0010 80%);overflow-y:auto;overflow-x:hidden;padding:20px 20px 40px}
+  .bday-title{font-size:clamp(20px,5vw,42px);color:var(--gold);text-align:center;letter-spacing:3px;text-shadow:0 0 30px var(--gold),0 0 60px rgba(245,200,66,.4);margin:20px 0 10px;animation:shine 3s ease-in-out infinite}
+  @keyframes shine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+  .cake-wrap{text-align:center;margin:8px 0;font-size:clamp(60px,15vw,110px);animation:cake-bounce 2s ease-in-out infinite}
+  @keyframes cake-bounce{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.08) rotate(3deg)}}
+  .counter-box{display:inline-block;border:1px solid var(--gold);border-radius:16px;padding:10px 30px;margin:10px 0 18px;background:rgba(245,200,66,.05);backdrop-filter:blur(4px)}
+  .counter-num{font-size:clamp(36px,8vw,68px);color:var(--gold);text-shadow:0 0 24px var(--gold);font-weight:bold;line-height:1}
+  .counter-label{font-size:clamp(11px,2vw,15px);color:rgba(232,213,245,.7);letter-spacing:4px;text-transform:uppercase;margin-top:2px}
+  .msg-card{background:rgba(255,255,255,.04);border:1px solid rgba(180,74,255,.25);border-radius:18px;padding:clamp(16px,4vw,36px);max-width:700px;width:100%;margin:0 auto;backdrop-filter:blur(6px);box-shadow:0 0 40px rgba(138,43,226,.15)}
+  .msg-card p{font-size:clamp(13px,2vw,17px);color:#dcc8f5;line-height:1.95;text-align:center;margin-bottom:10px}
+  .msg-card p.salut{font-size:clamp(16px,3vw,22px);color:var(--pink2);font-style:italic;margin-bottom:14px}
+  .msg-card p.sign{color:var(--gold);font-size:clamp(16px,2.8vw,22px);margin-top:10px}
+  .footer{font-size:clamp(11px,2vw,14px);color:rgba(232,213,245,.4);letter-spacing:2px;margin-top:14px;text-align:center}
+  #surprise-btn{margin:18px auto 8px;display:block;padding:13px 38px;font-size:clamp(14px,2.5vw,18px);font-family:'Georgia',serif;color:var(--gold);background:transparent;border:1.5px solid var(--gold);border-radius:40px;cursor:pointer;letter-spacing:2px;transition:all .4s;box-shadow:0 0 18px rgba(245,200,66,.2)}
+  #surprise-btn:hover{background:rgba(245,200,66,.1);box-shadow:0 0 40px rgba(245,200,66,.5);transform:scale(1.04)}
+  /* FINAL MODAL */
+  #final-overlay{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(13,0,16,.85);backdrop-filter:blur(8px)}
+  #final-overlay.show{display:flex}
+  .final-card{background:linear-gradient(135deg,#1e003a,#2a004f);border:1.5px solid var(--gold);border-radius:24px;padding:clamp(30px,6vw,60px) clamp(24px,6vw,70px);text-align:center;box-shadow:0 0 60px rgba(245,200,66,.3),0 0 120px rgba(138,43,226,.2);max-width:500px;width:90%;animation:card-in .7s ease}
+  @keyframes card-in{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  .final-card .heart{font-size:60px;animation:heart-beat 1.2s infinite}
+  @keyframes heart-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .final-card p{font-size:clamp(16px,3.5vw,26px);color:#f0deff;margin:16px 0;line-height:1.6}
+  #close-final{margin-top:16px;padding:10px 30px;font-size:15px;font-family:'Georgia',serif;color:var(--gold);background:transparent;border:1px solid var(--gold);border-radius:30px;cursor:pointer;transition:all .3s}
+  #close-final:hover{background:rgba(245,200,66,.1)}
+  /* BALLOONS */
+  .balloon{position:fixed;bottom:-120px;pointer-events:none;z-index:5;font-size:clamp(32px,6vw,52px);animation:rise linear forwards}
+  @keyframes rise{to{transform:translateY(-130vh) rotate(20deg);opacity:0}}
+  /* HEARTS */
+  .floating-heart{position:fixed;pointer-events:none;z-index:5;font-size:clamp(16px,3vw,26px);animation:heart-rise linear forwards;opacity:0.9}
+  @keyframes heart-rise{to{transform:translateY(-100vh) scale(0.4);opacity:0}}
+  @media(max-width:480px){
+    .sara-glow{letter-spacing:4px}
+    .msg-card{border-radius:12px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<canvas id="fireworks"></canvas>
+
+<button id="music-btn" title="Mute / Unmute music">♫</button>
+
+<audio id="bg-music" loop preload="auto">
+  <source src="birthday-song.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SCREEN 1 -->
+<div class="screen active" id="screen1">
+  <div class="date-text">15 June</div>
+  <div id="typewriter"></div>
+  <button id="reveal-btn">Who is she? ✨</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen" id="screen2">
+  <div class="sara-glow">✨ SARA ✨</div>
+  <div class="click-hint">Click your name to continue</div>
+  <button id="sara-btn">SARA</button>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen" id="screen3">
+  <div class="bday-title">🎂 Happy 21st Birthday, Sara! 🎂</div>
+  <div class="cake-wrap">🎂</div>
+  <div class="counter-box">
+    <div class="counter-num" id="counter">0</div>
+    <div class="counter-label">Years of Awesome</div>
+  </div>
+  <div class="msg-card">
+    <p class="salut">Dear Sara,</p>
+    <p>Today isn't just another day.</p>
+    <p>It's the day the world became brighter because you were born.</p>
+    <p>Thank you for all the laughs, memories, and beautiful moments.</p>
+    <p>I hope this year brings you happiness, success, love, and everything you've been dreaming of.</p>
+    <p>Never stop being the amazing person you are.</p>
+    <p>May all your wishes come true.</p>
+    <p>Enjoy every moment of your special day.</p>
+    <p class="sign">Happy Birthday! ❤️</p>
+  </div>
+  <button id="surprise-btn">One More Surprise 🎁</button>
+  <div class="footer">Made with love by Mariam ❤️</div>
+</div>
+
+<!-- FINAL OVERLAY -->
+<div id="final-overlay">
+  <div class="final-card">
+    <div class="heart">❤️</div>
+    <p>"Thank you for being my friend."</p>
+    <p style="font-size:clamp(13px,2.5vw,18px);color:var(--gold);font-style:italic;">— Mariam ❤️</p>
+    <button id="close-final">Close 🌸</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const music = document.getElementById('bg-music');
+  const musicBtn = document.getElementById('music-btn');
+  let musicStarted = false;
+  let muted = false;
+
+  music.volume = 0.55;
+
+  // Try autoplay immediately on page load
+  function tryAutoplay(){
+    const p = music.play();
+    if(p !== undefined){
+      p.then(()=>{
+        musicStarted = true;
+        updateBtn();
+      }).catch(()=>{
+        // Autoplay blocked — arm earliest-interaction fallback
+        armFallback();
+      });
+    }
+  }
+
+  // Arm every possible early interaction event (once only)
+  function armFallback(){
+    const events = ['click','touchstart','touchend','keydown','scroll','pointerdown'];
+    function onInteraction(){
+      if(musicStarted) return;
+      music.play().then(()=>{
+        musicStarted = true;
+        updateBtn();
+      }).catch(()=>{});
+      events.forEach(ev => document.removeEventListener(ev, onInteraction, true));
+    }
+    events.forEach(ev => document.addEventListener(ev, onInteraction, {once:false, capture:true}));
+  }
+
+  function updateBtn(){
+    musicBtn.textContent = muted ? '♪' : '♫';
+    musicBtn.title = muted ? 'Unmute music' : 'Mute music';
+  }
+
+  // Mute/unmute toggle — never stop/restart, just silence
+  musicBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if(!musicStarted){
+      // Manual start if somehow not started yet
+      music.play().then(()=>{ musicStarted=true; updateBtn(); }).catch(()=>{});
+      return;
+    }
+    muted = !muted;
+    music.volume = muted ? 0 : 0.55;
+    updateBtn();
+  });
+
+  // Kick off autoplay attempt as soon as possible
+  if(document.readyState === 'complete' || document.readyState === 'interactive'){
+    tryAutoplay();
+  } else {
+    document.addEventListener('DOMContentLoaded', tryAutoplay, {once:true});
+  }
+
+  // PARTICLES (stars)
+  const pc = document.getElementById('particles');
+  const pctx = pc.getContext('2d');
+  let pw,ph,stars=[];
+  function resizeP(){pw=pc.width=window.innerWidth;ph=pc.height=window.innerHeight;}
+  resizeP();
+  window.addEventListener('resize',resizeP);
+  for(let i=0;i<220;i++) stars.push({x:Math.random()*pw,y:Math.random()*ph,r:Math.random()*1.6+.3,a:Math.random(),da:(.002+Math.random()*.004)*(Math.random()<.5?1:-1),color:Math.random()<.5?'#f5c842':Math.random()<.5?'#ff6eb4':'#b44aff'});
+  function animP(){
+    pctx.clearRect(0,0,pw,ph);
+    stars.forEach(s=>{
+      s.a+=s.da; if(s.a>1||s.a<0)s.da*=-1;
+      pctx.save();pctx.globalAlpha=s.a;
+      pctx.beginPath();pctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      pctx.fillStyle=s.color;pctx.fill();
+      pctx.restore();
+    });
+    requestAnimationFrame(animP);
+  }
+  animP();
+
+  // FIREWORKS
+  const fc = document.getElementById('fireworks');
+  const fctx = fc.getContext('2d');
+  let fw=fc.width=window.innerWidth,fh=fc.height=window.innerHeight;
+  window.addEventListener('resize',()=>{fw=fc.width=window.innerWidth;fh=fc.height=window.innerHeight;});
+  let sparks=[],fwActive=false;
+  function firework(){
+    const x=80+Math.random()*(fw-160),y=fh*.1+Math.random()*(fh*.5);
+    const colors=['#f5c842','#ff6eb4','#b44aff','#ff9dd5','#ffd700','#e040fb','#ff4081'];
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    for(let i=0;i<70;i++){
+      const angle=Math.PI*2*i/70,speed=2+Math.random()*4;
+      sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,color:c,r:1.5+Math.random()*2});
+    }
+  }
+  function animFW(){
+    if(!fwActive){fctx.clearRect(0,0,fw,fh);requestAnimationFrame(animFW);return;}
+    fctx.fillStyle='rgba(13,0,16,.18)';fctx.fillRect(0,0,fw,fh);
+    sparks.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=.07;s.vx*=.97;s.life-=.018;});
+    sparks=sparks.filter(s=>s.life>0);
+    sparks.forEach(s=>{
+      fctx.save();fctx.globalAlpha=s.life;
+      fctx.beginPath();fctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      fctx.fillStyle=s.color;fctx.fill();fctx.restore();
+    });
+    requestAnimationFrame(animFW);
+  }
+  animFW();
+  let fwTimer;
+  function startFireworks(){
+    fwActive=true;
+    function burst(){firework();firework();fwTimer=setTimeout(burst,400+Math.random()*600);}
+    burst();
+  }
+
+  // TYPEWRITER
+  const lines=[
+    "Exactly 21 years ago, on this very day,",
+    "a beautiful girl was born.",
+    "",
+    "A girl who would grow into someone",
+    "kind, strong, funny, and unforgettable.",
+    "",
+    "And that girl is reading this message right now."
+  ];
+  const tw=document.getElementById('typewriter');
+  const revealBtn=document.getElementById('reveal-btn');
+  let li=0,ci=0,typing=false;
+  function typeNext(){
+    if(li>=lines.length){revealBtn.classList.add('show');return;}
+    const line=lines[li];
+    if(ci<line.length){
+      tw.innerHTML+=line[ci]==='<'?'<br>':line[ci];
+      ci++;
+      setTimeout(typeNext,line[ci-1]===','||line[ci-1]==='.'?60:30);
+    } else {
+      tw.innerHTML+='<br>';
+      li++;ci=0;
+      setTimeout(typeNext,li>0&&lines[li-1]===''?300:200);
+    }
+  }
+  setTimeout(typeNext,900);
+
+  // SCREEN TRANSITIONS
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  revealBtn.addEventListener('click',()=>{
+    showScreen('screen2');
+  });
+
+  // BALLOONS + HEARTS
+  function launchBalloons(){
+    const emojis=['🎈','🎀','🎁','💜','🩷'];
+    for(let i=0;i<18;i++){
+      setTimeout(()=>{
+        const b=document.createElement('div');
+        b.className='balloon';
+        b.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+        b.style.left=Math.random()*95+'vw';
+        b.style.animationDuration=(4+Math.random()*4)+'s';
+        b.style.animationDelay=(Math.random()*2)+'s';
+        document.body.appendChild(b);
+        setTimeout(()=>b.remove(),9000);
+      },i*250);
+    }
+  }
+  function spawnHearts(){
+    let count=0;
+    const iv=setInterval(()=>{
+      const h=document.createElement('div');
+      h.className='floating-heart';
+      h.textContent=['❤️','💜','💖','✨'][Math.floor(Math.random()*4)];
+      h.style.left=Math.random()*95+'vw';
+      h.style.bottom='0';
+      h.style.animationDuration=(3+Math.random()*3)+'s';
+      h.style.animationDelay='0s';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),7000);
+      count++;
+      if(count>40)clearInterval(iv);
+    },200);
+  }
+
+  // SPARKLE on screen3
+  function sparkleScreen(){
+    let s=0;
+    const iv=setInterval(()=>{
+      const sp=document.createElement('div');
+      sp.style.cssText=`position:fixed;pointer-events:none;z-index:6;font-size:${14+Math.random()*18}px;left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation:heart-rise ${1.5+Math.random()*2}s linear forwards;opacity:.8`;
+      sp.textContent='✨';
+      document.body.appendChild(sp);
+      setTimeout(()=>sp.remove(),4000);
+      s++;if(s>60)clearInterval(iv);
+    },120);
+  }
+
+  // COUNTER ANIMATION
+  function animCounter(target,el,duration){
+    let start=0,step=target/((duration/16));
+    const iv=setInterval(()=>{
+      start+=step;
+      if(start>=target){start=target;clearInterval(iv);}
+      el.textContent=Math.floor(start);
+    },16);
+  }
+
+  document.getElementById('sara-btn').addEventListener('click',()=>{
+    showScreen('screen3');
+    startFireworks();
+    launchBalloons();
+    spawnHearts();
+    sparkleScreen();
+    setTimeout(()=>animCounter(21,document.getElementById('counter'),1800),600);
+  });
+
+  document.getElementById('surprise-btn').addEventListener('click',()=>{
+    document.getElementById('final-overlay').classList.add('show');
+    launchBalloons();
+  });
+
+  document.getElementById('close-final').addEventListener('click',()=>{
+    document.getElementById('final-overlay').classList.remove('show');
+  });
+
+  // CONFETTI on screen3
+  function confettiBurst(){
+    const confCanvas=document.createElement('canvas');
+    confCanvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20';
+    document.body.appendChild(confCanvas);
+    const ctx=confCanvas.getContext('2d');
+    confCanvas.width=window.innerWidth;confCanvas.height=window.innerHeight;
+    const pieces=[];
+    const colors=['#f5c842','#ff6eb4','#b44aff','#ffd700','#ff9dd5','#e040fb','#ff4081','#00e5ff'];
+    for(let i=0;i<200;i++) pieces.push({x:Math.random()*confCanvas.width,y:-(Math.random()*confCanvas.height*.5),vx:(Math.random()-0.5)*5,vy:2+Math.random()*5,r:4+Math.random()*7,a:Math.random()*Math.PI*2,da:(Math.random()-.5)*.2,c:colors[Math.floor(Math.random()*colors.length)],life:1});
+    let fr=0;
+    function draw(){
+      ctx.clearRect(0,0,confCanvas.width,confCanvas.height);
+      pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.da;p.vy+=.06;p.life-=.006;ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();});
+      fr++;
+      if(fr<220)requestAnimationFrame(draw);
+      else confCanvas.remove();
+    }
+    draw();
+  }
+  document.getElementById('sara-btn').addEventListener('click',confettiBurst);
+})();
+</script>
+</body>
+</html>
